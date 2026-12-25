@@ -4,11 +4,29 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.env.example'
+      - 'docker-compose.example.yaml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/docker-ghcr.yml'
   push:
     branches-ignore:
       - main
     tags-ignore:
       - 'v*'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.env.example'
+      - 'docker-compose.example.yaml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/docker-ghcr.yml'
 
 permissions:
   contents: read

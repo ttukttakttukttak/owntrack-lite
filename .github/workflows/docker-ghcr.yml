@@ -6,6 +6,15 @@ on:
       - main
     tags:
       - 'v*'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.env.example'
+      - 'docker-compose.example.yaml'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/ci.yml'
   workflow_dispatch:
 
 concurrency:
