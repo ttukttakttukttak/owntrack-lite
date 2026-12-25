@@ -7,19 +7,28 @@ OwnTrack Lite는 **단일 Go 바이너리(빌드된 React 프론트엔드 내장
 ## 1. 전체 시스템 아키텍처
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 20
+    wrappingWidth: 320
+  themeVariables:
+    fontFamily: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+    fontSize: "13px"
+---
 flowchart LR
-  Phone["스마트폰 OwnTracks 앱\n(HTTP POST · GPS/Wi-Fi/배터리)"] -->|HTTPS| Proxy["리버스 프록시\n(Nginx / NPM / Caddy / Cloudflare)\n+ 선택: Authentik Forward Auth"]
-  Browser["소유자 브라우저\n(PC / 모바일)"] -->|HTTPS| Proxy
-  Guest["공유 링크 열람자\n(/sharing/:slug)"] -->|HTTPS| Proxy
+  Phone["스마트폰 OwnTracks 앱<br/>(HTTP POST · GPS/Wi-Fi/배터리)"] -->|HTTPS| Proxy["리버스 프록시<br/>(Nginx / NPM / Caddy / CF)<br/>+ 선택: Authentik Forward Auth"]
+  Browser["소유자 브라우저<br/>(PC / 모바일)"] -->|HTTPS| Proxy
+  Guest["공유 링크 열람자<br/>(/sharing/:slug)"] -->|HTTPS| Proxy
 
-  subgraph Container["OwnTrack Lite 단일 컨테이너 (Go + Embedded React/Leaflet)"]
-    Router["internal/api\n인증 · CSRF · 보안헤더 · 라우팅"]
-    Ingest["internal/owntracks\n페이로드 파싱 · 외부 IP · 수신시각"]
-    Engine["internal/engine\n장소 매칭 · 스파이크 보정 · AutoStay"]
-    Proof["internal/proof\nRFC 3161 TSA · 해시 체인 · 자동 봉인/백필"]
-    Shares["internal/api/shares.go\n공유 링크 · 민감정보 제거"]
-    Store["internal/db\nSQLite WAL 저장소 · 통계 · 지오코딩 캐시"]
-    SPA["web/dist (web_embed.go)\nReact 19 + Leaflet + Lucide"]
+  subgraph Container["OwnTrack Lite 단일 컨테이너<br/>(Go + Embedded React/Leaflet)"]
+    Router["internal/api<br/>인증 · CSRF · 보안헤더 · 라우팅"]
+    Ingest["internal/owntracks<br/>페이로드 파싱 · 외부 IP · 수신시각"]
+    Engine["internal/engine<br/>장소 매칭 · 스파이크 보정 · AutoStay"]
+    Proof["internal/proof<br/>RFC 3161 TSA · 해시 체인<br/>자동 봉인/백필"]
+    Shares["internal/api/shares.go<br/>공유 링크 · 민감정보 제거"]
+    Store["internal/db<br/>SQLite WAL 저장소 · 통계<br/>지오코딩 캐시"]
+    SPA["web/dist (web_embed.go)<br/>React 19 + Leaflet + Lucide"]
   end
 
   Proxy --> Router
@@ -29,9 +38,9 @@ flowchart LR
   Router --> Shares --> Store
   Router --> SPA
 
-  Store <-->|"11m 격자 캐시 (250ms 예산)"| Photon["로컬 Photon 서버\n(선택)"]
-  Store <-->|"한글 주소 업그레이드 (1.15s 제한)"| Nominatim["Nominatim API\n(accept-language=ko)"]
-  Proof -->|"32바이트 SHA-256 해시만 전송"| TSA["외부 무료 공인 TSA\n(DigiCert → Sectigo → FreeTSA)"]
+  Store <-->|"11m 격자 캐시<br/>(250ms 예산)"| Photon["로컬 Photon 서버<br/>(선택)"]
+  Store <-->|"한글 주소 업그레이드<br/>(1.15s 제한)"| Nominatim["Nominatim API<br/>(accept-language=ko)"]
+  Proof -->|"32바이트 SHA-256 해시만 전송"| TSA["외부 무료 공인 TSA<br/>(DigiCert → Sectigo → FreeTSA)"]
 ```
 
 ---
@@ -123,14 +132,23 @@ flowchart LR
 원본 DB 데이터는 절대 수정하지 않으며, 조회 시점에만 다음 파이프라인을 적용해 타임라인을 구성합니다.
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 20
+    wrappingWidth: 320
+  themeVariables:
+    fontFamily: "'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+    fontSize: "13px"
+---
 flowchart TD
-  Raw["원본 points (tst ASC)"] --> Match["1. 장소 규칙 매칭\n(priority DESC, radius_m ASC)\nbssid_only / wifi_and_radius / radius_only"]
-  Match --> Acc["2. GPS 정확도(acc) 필터\n(장소 매칭된 실내 포인트는 보존)"]
-  Acc --> Smooth15A["3A. 실내 바운스 브리지 (SmoothSpikes)\n동일 장소 이탈 후 600s·10pt 이내 복귀 시\n실제 외출이 아니면 체류로 연결"]
-  Smooth15A --> Smooth15B["3B. V-스파이크 · 순간이동 제거\n1~2pt 급격한 튐(속도>55m/s 또는\n왕복 대비 순이동 ≤35%) 뷰 레이어 제외"]
-  Smooth15B --> Collapse["4. 등록 장소 연속 체류 합치기\n(SSID/BSSID/IP 빈도순 집계, 배터리 최소/최대)"]
-  Collapse --> AutoStay["5. 미등록 장소 자동 체류 (AutoStay)\n정확도 가중 중심 · 반경 50m · 5분 이상 · 3pt 이상\n1pt 글리치 허용 · 2시간 이상 공백 분리"]
-  AutoStay --> Out["TimelineResponse\n(items, route, total_distance_m, wifi_summary)"]
+  Raw["원본 points (tst ASC)"] --> Match["1. 장소 규칙 매칭<br/>(priority DESC, radius_m ASC)<br/>bssid_only / wifi_and_radius / radius_only"]
+  Match --> Acc["2. GPS 정확도(acc) 필터<br/>(장소 매칭된 실내 포인트는 보존)"]
+  Acc --> Smooth15A["3A. 실내 바운스 브리지 (SmoothSpikes)<br/>동일 장소 이탈 후 600s·10pt 이내 복귀 시<br/>실제 외출이 아니면 체류로 연결"]
+  Smooth15A --> Smooth15B["3B. V-스파이크 · 순간이동 제거<br/>1~2pt 급격한 튐(속도>55m/s 또는<br/>왕복 대비 순이동 ≤35%) 뷰 레이어 제외"]
+  Smooth15B --> Collapse["4. 등록 장소 연속 체류 합치기<br/>(SSID/BSSID/IP 빈도순 집계,<br/>배터리 최소/최대)"]
+  Collapse --> AutoStay["5. 미등록 장소 자동 체류 (AutoStay)<br/>정확도 가중 중심 · 반경 50m · 5분 이상 · 3pt 이상<br/>1pt 글리치 허용 · 2시간 이상 공백 분리"]
+  AutoStay --> Out["TimelineResponse<br/>(items, route, total_distance_m,<br/>wifi_summary)"]
 ```
 
 - **장소 매칭 우선순위**: `priority DESC, radius_m ASC, id ASC` 순으로 검사하며, `wifi_and_radius` 모드에서는 같은 SSID라도 좌표·반경으로 서로 다른 장소를 구분할 수 있습니다.

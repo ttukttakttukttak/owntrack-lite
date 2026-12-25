@@ -77,7 +77,7 @@ docker compose up -d --build
 
 > **주의**: `/api/.*` 전체를 Authentik 예외(`Skip path regex`)로 열지 마세요. 조회·내보내기·관리 API가 모두 `/api/` 아래에 있습니다.
 
-Authentik Proxy Provider(Forward Auth) 사용 시 `Skip path regex`에는 **수신 경로(`POST` 전용)**와, 외부 위치 공유 기능을 사용하는 경우의 공개 경로만 등록하세요.
+Authentik Proxy Provider(Forward Auth) 사용 시 `Skip path regex`에는 **수신 경로**(`POST` 전용)와, 외부 위치 공유 기능을 사용하는 경우의 공개 경로만 등록하세요.
 
 ```regex
 ^/api/v1/owntracks/points$
