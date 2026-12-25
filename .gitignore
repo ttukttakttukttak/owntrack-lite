@@ -1,0 +1,15 @@
+/owntrack-lite.exe
+/owntrack-lite
+*.tar
+.env
+/docker-compose.yaml
+data/
+*.db
+*.db-wal
+*.db-shm
+_tmp_*
+scripts/
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+*.tsbuildinfo

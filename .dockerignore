@@ -1,0 +1,11 @@
+data/
+_tmp_*
+*.exe
+*.db
+*.db-wal
+*.db-shm
+.env
+.git
+web/node_modules/
+web/dist/
+scripts/

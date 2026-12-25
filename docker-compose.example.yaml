@@ -1,0 +1,57 @@
+services:
+  owntrack-lite:
+    image: ${OWNTRACK_IMAGE:-ghcr.io/ttukttakttukttak/owntrack-lite:latest}
+    # 소스에서 직접 빌드할 때만 아래 주석을 해제하고 `docker compose up -d --build` 실행
+    # build:
+    #   context: .
+    #   pull: true
+    container_name: owntrack-lite
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      # 시작 시 /data 권한 자동 조정 및 non-root(su-exec) 강등에만 사용
+      - CHOWN
+      - FOWNER
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    tmpfs:
+      - /tmp:size=32M,noexec,nosuid
+    ports:
+      - "${OWNTRACK_PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: "${TZ:-Asia/Seoul}"
+      LISTEN_ADDR: ":8080"
+      DB_PATH: "/data/owntrack.db"
+      # .env 파일에 설정하세요 (외부 공개 시 API_TOKEN 필수)
+      API_TOKEN: "${API_TOKEN:-}"
+      # 웹 UI 자체 로그인 (비워두면 로그인 창 없이 외부 SSO만 사용)
+      AUTH_USER: "${AUTH_USER:-}"
+      AUTH_PASS: "${AUTH_PASS:-}"
+      SESSION_SECRET: "${SESSION_SECRET:-}"
+      # Authentik Proxy 등 신뢰 가능한 Forward Auth 뒤에서만 true
+      TRUST_PROXY_AUTH: "${TRUST_PROXY_AUTH:-false}"
+      PHOTON_URL: "${PHOTON_URL:-}"
+      NOMINATIM_URL: "${NOMINATIM_URL:-}"
+      DEFAULT_MAX_ACC: "${DEFAULT_MAX_ACC:-150}"
+      AUTO_TSA_TIME: "${AUTO_TSA_TIME:-00:05}"
+      DISABLE_AUTO_TSA: "${DISABLE_AUTO_TSA:-false}"
+      TSA_URL: "${TSA_URL:-}"
+      # 수신 로그 레벨: error (오류만, 기본) | info (간략 1줄) | debug (좌표·Wi-Fi·IP 전체)
+      LOG_INGEST: "${LOG_INGEST:-error}"
+      GOMEMLIMIT: "1600MiB"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 2G

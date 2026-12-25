@@ -1,0 +1,40 @@
+name: Bug Report
+description: 버그 또는 예기치 않은 동작을 제보합니다.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 버그 설명
+      description: 어떤 문제가 발생했는지 간략히 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      placeholder: |
+        1. ...
+        2. ...
+        3. 오류 확인
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 실행 환경 및 로그
+      description: Docker 이미지 태그, OS/아키텍처(amd64/arm64), 관련 환경변수(토큰·비밀번호 제거), 로그 일부를 첨부해 주세요.
+      placeholder: |
+        - Image tag: latest
+        - Host / Arch: Linux amd64
+        - Relevant env: TZ=Asia/Seoul, AUTO_TSA_TIME=00:05, LOG_INGEST=info
+        - Logs:
+    validations:
+      required: false
