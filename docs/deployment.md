@@ -48,7 +48,7 @@ docker compose up -d --build
 | `AUTH_PASS` | (빈 값) | 웹 UI 자체 로그인 비밀번호 (`Argon2id` 해시 권장 / `PBKDF2` 해시 / `:` 구분자 / 평문 호환) |
 | `SESSION_SECRET` | (빈 값) | 세션·공유 쿠키 HMAC 서명 키 (미설정 시 설정값 기반 파생 또는 랜덤 생성) |
 | `TRUST_PROXY_AUTH` | `false` | 앞단 프록시(Authentik 등)의 `X-authentik-username` / `Remote-User` / `X-Forwarded-User` 헤더를 신뢰할 때만 `true` |
-| `PHOTON_URL` | (빈 값) | 선택: 로컬 Photon 역지오코딩 서버 주소 (예: `http://photon:2322`) |
+| `PHOTON_URL` | (빈 값) | 선택(불필요): 로컬 Photon 역지오코딩 서버 주소. 미설정 시 기본 Nominatim으로 자동 동작 |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | 선택: 한글 역지오코딩 폴백 서버 URL (셀프호스팅 Nominatim 지정 가능) |
 | `DEFAULT_MAX_ACC` | `150` | 기본 GPS 정확도 필터 임계값(m) |
 | `AUTO_TSA_TIME` | `00:05` | 일일 자동 RFC 3161 TSA 봉인 시각(`HH:MM`, 24시간제, `TZ` 기준) |
@@ -105,7 +105,7 @@ Authentik Proxy Provider(Forward Auth) 사용 시 `Skip path regex`에는 **수�
 
 ## 6. 로컬 Photon 역지오코딩 사이드카 (선택)
 
-`PHOTON_URL`을 지정하면 국내 주소 변환이 훨씬 빨라집니다. 필요 시 별도 Photon 컨테이너를 같은 Docker 네트워크에 두고 `PHOTON_URL=http://photon:2322`로 연결할 수 있습니다. (미설정 시에도 `nominatim.openstreetmap.org` 1.15초 제한 폴백으로 한글 주소 변환이 동작합니다.)
+Photon은 **선택 사항이며 일반 사용자는 별도로 설치할 필요가 없습니다.** 미설정 상태에서도 기본 OSM Nominatim(`nominatim.openstreetmap.org`, 1.15초 속도 제한)으로 한글 역지오코딩과 SQLite 격자 캐싱이 자동 동작합니다. Photon 컨테이너는 메모리 사용량이 크고 한국 주소는 Nominatim으로 한글 재변환되는 경우가 많으므로, 대량 일괄 지오코딩 등 특수 목적이 있을 때만 별도 컨테이너를 같은 Docker 네트워크에 두고 `PHOTON_URL=http://photon:2322`로 연결하세요.
 
 ---
 
